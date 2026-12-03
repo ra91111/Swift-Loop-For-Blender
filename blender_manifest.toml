@@ -1,0 +1,10 @@
+schema_version = "1.0.0"
+id = "swift_loop"
+version = "1.0.0"
+name = "Swift Loop"
+tagline = "Insert loop cuts with automatic EdgeFlow curvature correction"
+maintainer = "Peter Gatchev"
+type = "add-on"
+tags = ["Modeling", "Mesh"]
+blender_version_min = "5.3.0"
+license = ["SPDX:GPL-3.0-or-later"]
