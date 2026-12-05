@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Native Loop Cut followed by the separately installed EdgeFlow operator."""
+"""Native Loop Cut with bundled EdgeFlow geometry operators."""
 import time
 from pathlib import Path
 
 import bpy
 import bmesh
+
+from . import edgeflow
 
 _keymaps = []
 _sessions = {}
@@ -13,7 +15,7 @@ _enabled = False
 
 def flow_available():
     try:
-        bpy.ops.mesh.set_edge_flow.get_rna_type()
+        bpy.ops.mesh.swift_loop_set_edge_flow.get_rna_type()
         return True
     except (AttributeError, RuntimeError, KeyError):
         return False
@@ -33,7 +35,7 @@ class MESH_OT_swift_loop(bpy.types.Operator):
 
     def invoke(self, context, event):
         if not flow_available():
-            self.report({'ERROR'}, 'Install and enable EdgeFlow first')
+            self.report({'ERROR'}, 'Internal Swift Loop flow operator is unavailable')
             return {'CANCELLED'}
         window = context.window
         key = window.as_pointer()
@@ -102,10 +104,10 @@ class MESH_OT_swift_loop(bpy.types.Operator):
                     if not selected or len(selected_verts) > added:
                         print(f'[Swift Loop] Flow skipped: added={added}, selected vertices={len(selected_verts)}, selected edges={len(selected)}')
                         return None
-                    if not flow_available() or not bpy.ops.mesh.set_edge_flow.poll():
-                        print('[Swift Loop] EdgeFlow unavailable in this context')
+                    if not flow_available() or not bpy.ops.mesh.swift_loop_set_edge_flow.poll():
+                        print('[Swift Loop] Internal flow operator unavailable in this context')
                         return None
-                    result = bpy.ops.mesh.set_edge_flow('INVOKE_DEFAULT')
+                    result = bpy.ops.mesh.swift_loop_set_edge_flow('INVOKE_DEFAULT')
                     if 'CANCELLED' in result:
                         print('[Swift Loop] Set Flow was cancelled')
                 return None
@@ -136,7 +138,7 @@ class MESH_WST_swift_loop(bpy.types.WorkSpaceTool):
     bl_context_mode = 'EDIT_MESH'
     bl_idname = 'swift_loop.loop_cut'
     bl_label = 'Swift Loop'
-    bl_description = 'Native Loop Cut followed by EdgeFlow Set Flow (requires EdgeFlow)'
+    bl_description = 'Native Loop Cut followed by EdgeFlow Set Flow'
     bl_icon = str(Path(__file__).resolve().parent / 'icons' / 'swift_loop')
     bl_widget = 'VIEW3D_GGT_mesh_preselect_edgering'
     bl_operator = 'mesh.loopcut_slide'
@@ -155,6 +157,7 @@ def draw_menu(self, context):
 
 def register():
     global _enabled
+    edgeflow.register()
     bpy.utils.register_class(MESH_OT_swift_loop)
     # Join the native Loop Cut flyout without introducing a separator.
     bpy.utils.register_tool(MESH_WST_swift_loop, after={"builtin.loop_cut"}, separator=False, group=False)
@@ -180,3 +183,4 @@ def unregister():
     bpy.types.VIEW3D_MT_edit_mesh_edges.remove(draw_menu)
     bpy.utils.unregister_tool(MESH_WST_swift_loop)
     bpy.utils.unregister_class(MESH_OT_swift_loop)
+    edgeflow.unregister()

@@ -1,11 +1,11 @@
-# Swift Loop 1.0.0
+# Swift Loop 1.1.1
 
 Insert native loop cuts and automatically apply EdgeFlow Set Flow after confirmation.
 
 ## Requirements
 
-- Blender 5.3 or newer (development build tested by the maintainer on 5.3).
-- [EdgeFlow](https://extensions.blender.org/add-ons/edgeflow/) installed and enabled separately.
+- Blender 4.5 LTS through 5.3.x (target compatibility; interactive testing required).
+- No separately installed extension is required. EdgeFlow is bundled; NumPy is supplied by Blender.
 
 ## Installation and use
 
@@ -17,4 +17,8 @@ The preview is the native linear preview, not a curvature-corrected preview. Flo
 
 ## Credits and license
 
-Maintainer: Peter Gatchev. EdgeFlow by Benjamin Sauder and contributors is a separate dependency; its source is not bundled. Swift Loop is licensed GPL-3.0-or-later. See LICENSE.txt.
+Maintainer: Peter Gatchev. EdgeFlow by Benjamin Sauder and contributors is bundled and adapted from https://github.com/BenjaminSauder/EdgeFlow/ (commit 9d8f6918f26b33c8627f51af7f38cd26a44802d8). Original license and documentation are in edgeflow/. Changes: unique operator and menu IDs, integrated registration and preferences. Swift Loop is licensed GPL-3.0-or-later. See LICENSE.txt.
+
+## Built-in mesh tools
+
+Set Flow, Set Curve and Set Linear are available in the Edge menu; Set Vertex Curve is available in the Vertex menu. The optional right-click submenu is controlled in Swift Loop preferences.
